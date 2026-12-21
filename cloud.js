@@ -53,7 +53,7 @@ async function bytes(id) {
   await store('readwrite', s => s.put({ buf, type: j.type }, k)); return new Blob([buf], { type: j.type });
 }
 const blob = id => urls[id] ??= bytes(id).then(b => URL.createObjectURL(b)).catch(e => { delete urls[id]; throw e });
-const idsIn = t => [...(t.tickets || []).flatMap(x => (x.files || []).map(f => f.id)), t.photo?.id].filter(Boolean);
+const idsIn = t => [...(t.tickets || []).flatMap(x => (x.files || []).map(f => f.id)), t.photo?.id, ...(t.shop || []).map(x => x.photo?.id)].filter(Boolean);
 let warming = false;
 async function warm() { if (warming) return; warming = true; try { const want = Object.values(trip).flatMap(s => idsIn(s.server || {})), have = await store('readonly', s => s.getAllKeys()) || []; for (const k of have) if (k.startsWith(scope + ':') && !want.includes(k.slice(scope.length + 1))) await store('readwrite', s => s.delete(k)); for (const id of want) if (!have.includes(scope + ':' + id)) await bytes(id).catch(() => {}) } finally { warming = false } }
 
